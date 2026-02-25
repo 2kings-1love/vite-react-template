@@ -1,66 +1,63 @@
-// src/App.tsx
+import { useState } from 'react';
+import './App.css';
+import type { Mode } from './types';
+import { ModeSelector } from './components/ModeSelector';
+import { ChatInterface } from './components/ChatInterface';
+import { TaskBoard } from './components/TaskBoard';
+import { KnowledgeGraphViz } from './components/KnowledgeGraphViz';
+import { CostDashboard } from './components/CostDashboard';
+import { ApprovalWidget } from './components/ApprovalWidget';
 
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
-import cloudflareLogo from "./assets/Cloudflare_Logo.svg";
-import honoLogo from "./assets/hono.svg";
-import "./App.css";
+type Tab = 'chat' | 'tasks' | 'knowledge' | 'costs' | 'approvals';
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'chat', label: '💬 Chat' },
+  { id: 'tasks', label: '📋 Tasks' },
+  { id: 'knowledge', label: '🧠 Knowledge Graph' },
+  { id: 'costs', label: '💰 Costs' },
+  { id: 'approvals', label: '✅ Approvals' },
+];
 
 function App() {
-	const [count, setCount] = useState(0);
-	const [name, setName] = useState("unknown");
+  const [mode, setMode] = useState<Mode>('hybrid');
+  const [activeTab, setActiveTab] = useState<Tab>('chat');
 
-	return (
-		<>
-			<div>
-				<a href="https://vite.dev" target="_blank">
-					<img src={viteLogo} className="logo" alt="Vite logo" />
-				</a>
-				<a href="https://react.dev" target="_blank">
-					<img src={reactLogo} className="logo react" alt="React logo" />
-				</a>
-				<a href="https://hono.dev/" target="_blank">
-					<img src={honoLogo} className="logo cloudflare" alt="Hono logo" />
-				</a>
-				<a href="https://workers.cloudflare.com/" target="_blank">
-					<img
-						src={cloudflareLogo}
-						className="logo cloudflare"
-						alt="Cloudflare logo"
-					/>
-				</a>
-			</div>
-			<h1>Vite + React + Hono + Cloudflare</h1>
-			<div className="card">
-				<button
-					onClick={() => setCount((count) => count + 1)}
-					aria-label="increment"
-				>
-					count is {count}
-				</button>
-				<p>
-					Edit <code>src/App.tsx</code> and save to test HMR
-				</p>
-			</div>
-			<div className="card">
-				<button
-					onClick={() => {
-						fetch("/api/")
-							.then((res) => res.json() as Promise<{ name: string }>)
-							.then((data) => setName(data.name));
-					}}
-					aria-label="get name"
-				>
-					Name from API is: {name}
-				</button>
-				<p>
-					Edit <code>worker/index.ts</code> to change the name
-				</p>
-			</div>
-			<p className="read-the-docs">Click on the logos to learn more</p>
-		</>
-	);
+  return (
+    <div className="atlas-app">
+      <header className="atlas-header">
+        <div className="atlas-header-inner">
+          <div className="atlas-brand">
+            <span className="atlas-logo">⬡</span>
+            <h1 className="atlas-title">ATLAS</h1>
+            <span className="atlas-subtitle">Multi-Agent Intelligent Assistant</span>
+          </div>
+          <ModeSelector mode={mode} onModeChange={setMode} />
+        </div>
+      </header>
+
+      <nav className="atlas-nav">
+        {TABS.map(tab => (
+          <button
+            key={tab.id}
+            className={`atlas-tab${activeTab === tab.id ? ' atlas-tab--active' : ''}`}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="atlas-main">
+        <div className="atlas-card">
+          {activeTab === 'chat' && <ChatInterface mode={mode} />}
+          {activeTab === 'tasks' && <TaskBoard />}
+          {activeTab === 'knowledge' && <KnowledgeGraphViz />}
+          {activeTab === 'costs' && <CostDashboard />}
+          {activeTab === 'approvals' && <ApprovalWidget />}
+        </div>
+      </main>
+    </div>
+  );
 }
 
 export default App;
