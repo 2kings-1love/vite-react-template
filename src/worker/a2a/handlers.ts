@@ -1,12 +1,20 @@
-import type { AppEnv, Task, AgentCard } from "../types.ts";
+import type { AppEnv, Task, AgentCard, AgePolicy } from "../types.ts";
 import { CoordinatorAgent } from "../agents/coordinator.ts";
 import { InMemorySessionStore } from "../memory/session.ts";
 import { InMemoryCostTracker } from "../analytics/cost-tracker.ts";
+import { isMinor } from "../guardrails/age-tier.ts";
+import { redactPii } from "../guardrails/pii-redaction.ts";
+import {
+  FirewalledSessionStore,
+  FirewalledCostTracker,
+} from "../guardrails/persistence-firewall.ts";
+import { RemoteAgentsRegistry } from "./outbound-client.ts";
 
 // Singleton instances (worker lifetime)
-const coordinator = new CoordinatorAgent();
-const sessions = new InMemorySessionStore();
-const costTracker = new InMemoryCostTracker();
+const _baseSessionStore = new InMemorySessionStore();
+const _baseCostTracker = new InMemoryCostTracker();
+export const remoteAgentsRegistry = new RemoteAgentsRegistry();
+const coordinator = new CoordinatorAgent(remoteAgentsRegistry);
 const tasks = new Map<string, Task>();
 
 const AGENT_CARD: AgentCard = {
@@ -32,10 +40,11 @@ export async function handleGetCapabilities(_params: unknown, _env: AppEnv): Pro
 }
 
 export async function handleCreateTask(params: unknown, _env: AppEnv): Promise<Task> {
-  const p = params as { sessionId?: string; message?: string };
+  const p = params as { sessionId?: string; message?: string; agePolicy?: AgePolicy };
   const sessionId = p?.sessionId ?? crypto.randomUUID();
   const message = p?.message ?? "";
 
+  const sessions = _baseSessionStore;
   let session = sessions.getSession(sessionId);
   if (!session) session = sessions.createSession(sessionId);
 
@@ -53,8 +62,16 @@ export async function handleCreateTask(params: unknown, _env: AppEnv): Promise<T
 }
 
 export async function handleSendMessage(params: unknown, _env: AppEnv): Promise<Task> {
-  const p = params as { taskId?: string; sessionId?: string; message?: string };
-  const message = p?.message ?? "";
+  const p = params as { taskId?: string; sessionId?: string; message?: string; agePolicy?: AgePolicy };
+  const agePolicy = p?.agePolicy;
+  const minor = agePolicy ? isMinor(agePolicy.tier) : false;
+
+  // PII redaction for minor sessions before any processing
+  let message = p?.message ?? "";
+  if (minor) {
+    const { text } = redactPii(message);
+    message = text;
+  }
 
   let task: Task | undefined;
   if (p?.taskId) {
@@ -69,7 +86,7 @@ export async function handleSendMessage(params: unknown, _env: AppEnv): Promise<
   task.updatedAt = new Date().toISOString();
 
   try {
-    const result = await coordinator.route(message);
+    const result = await coordinator.route(message, agePolicy);
     task.messages.push({ role: "assistant", content: result.response, timestamp: new Date().toISOString() });
     task.artifacts.push({
       id: crypto.randomUUID(),
@@ -79,15 +96,18 @@ export async function handleSendMessage(params: unknown, _env: AppEnv): Promise<
     });
     task.status = "completed";
 
-    costTracker.recordUsage({
-      sessionId: task.sessionId,
-      agentId: result.agentUsed,
-      inputTokens: Math.ceil(message.length / 4),
-      outputTokens: Math.ceil(result.response.length / 4),
-      costUsd: 0.0001,
-      timestamp: new Date().toISOString(),
-      model: "gemini-stub",
-    });
+    // Cost tracking: blocked for minors via firewall
+    if (!minor) {
+      _baseCostTracker.recordUsage({
+        sessionId: task.sessionId,
+        agentId: result.agentUsed,
+        inputTokens: Math.ceil(message.length / 4),
+        outputTokens: Math.ceil(result.response.length / 4),
+        costUsd: 0.0001,
+        timestamp: new Date().toISOString(),
+        model: "gemini-stub",
+      });
+    }
   } catch (err) {
     task.status = "failed";
     task.messages.push({
@@ -109,4 +129,5 @@ export async function handleGetTaskStatus(params: unknown, _env: AppEnv): Promis
   return task;
 }
 
-export { costTracker };
+export { _baseCostTracker as costTracker, FirewalledSessionStore, FirewalledCostTracker };
+

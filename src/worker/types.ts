@@ -120,6 +120,17 @@ export interface KGGraph {
   edges: KGEdge[];
 }
 
+// Age tier types for zero-retention guardrails
+export type AgeTier = "CHILD" | "TEEN" | "ADULT";
+
+export interface AgePolicy {
+  tier: AgeTier;
+  guardianOverride?: boolean;
+  allowOutboundA2A?: boolean;
+  allowWebSearch?: boolean;
+  allowMultimodal?: boolean;
+}
+
 // Env type used across the worker
 export interface AppEnv {
   AUTH_TOKEN?: string;
@@ -127,4 +138,5 @@ export interface AppEnv {
   DB?: D1Database;
   MCP_ENABLED?: string;
   QUEUES_ENABLED?: string;
+  POLICY_FEED_URL?: string;
 }
