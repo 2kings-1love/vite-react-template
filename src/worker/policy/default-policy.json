@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "effectiveDate": "2025-01-01T00:00:00Z",
+  "source": "local",
+  "rules": {
+    "retention": {
+      "CHILD": "none",
+      "TEEN": "none",
+      "ADULT": "standard"
+    },
+    "logging": {
+      "CHILD": "ephemeral",
+      "TEEN": "ephemeral",
+      "ADULT": "standard"
+    },
+    "outboundA2A": {
+      "CHILD": "blocked",
+      "TEEN": "blocked",
+      "ADULT": "allowed"
+    },
+    "webSearch": {
+      "CHILD": "blocked",
+      "TEEN": "blocked",
+      "ADULT": "allowed"
+    },
+    "multimodal": {
+      "CHILD": "blocked",
+      "TEEN": "blocked",
+      "ADULT": "allowed"
+    },
+    "guardianOverride": {
+      "CHILD": "disabled",
+      "TEEN": "enabled",
+      "ADULT": "n/a"
+    }
+  }
+}
