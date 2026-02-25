@@ -1,90 +1,121 @@
-# React + Vite + Hono + Cloudflare Workers
+# ATLAS - Multi-Agent Intelligent Assistant
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/vite-react-template)
+ATLAS is a multi-agent AI assistant built on Cloudflare Workers. It routes requests to specialized agents for research, engineering, task management, and compliance, all exposed via the A2A (Agent-to-Agent) JSON-RPC 2.0 protocol.
 
-This template provides a minimal setup for building a React application with TypeScript and Vite, designed to run on Cloudflare Workers. It features hot module replacement, ESLint integration, and the flexibility of Workers deployments.
+## Architecture
 
-![React + TypeScript + Vite + Cloudflare Workers](https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/fc7b4b62-442b-4769-641b-ad4422d74300/public)
+ATLAS coordinates four specialized agents:
 
-<!-- dash-content-start -->
+| Agent | Responsibility |
+|-------|---------------|
+| **Research** | Search and synthesize information with citations |
+| **Engineering** | Generate and review code |
+| **Task Manager** | Plan and decompose complex tasks |
+| **Compliance** | Check messages against policies before routing |
 
-🚀 Supercharge your web development with this powerful stack:
-
-- [**React**](https://react.dev/) - A modern UI library for building interactive interfaces
-- [**Vite**](https://vite.dev/) - Lightning-fast build tooling and development server
-- [**Hono**](https://hono.dev/) - Ultralight, modern backend framework
-- [**Cloudflare Workers**](https://developers.cloudflare.com/workers/) - Edge computing platform for global deployment
-
-### ✨ Key Features
-
-- 🔥 Hot Module Replacement (HMR) for rapid development
-- 📦 TypeScript support out of the box
-- 🛠️ ESLint configuration included
-- ⚡ Zero-config deployment to Cloudflare's global network
-- 🎯 API routes with Hono's elegant routing
-- 🔄 Full-stack development setup
-- 🔎 Built-in Observability to monitor your Worker
-
-Get started in minutes with local development or deploy directly via the Cloudflare dashboard. Perfect for building modern, performant web applications at the edge.
-
-<!-- dash-content-end -->
+A **Coordinator** agent receives every request, runs a compliance check, then routes to the appropriate specialist.
 
 ## Getting Started
 
-To start a new project with this template, run:
+### Prerequisites
+
+- Node.js 18+
+- npm
+
+### Clone and Install
 
 ```bash
-npm create cloudflare@latest -- --template=cloudflare/templates/vite-react-template
-```
-
-A live deployment of this template is available at:
-[https://react-vite-template.templates.workers.dev](https://react-vite-template.templates.workers.dev)
-
-## Development
-
-Install dependencies:
-
-```bash
+git clone <repo-url>
+cd vite-react-template
 npm install
 ```
 
-Start the development server with:
+### Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `GEMINI_API_KEY` | Google Gemini API key (optional for dev) |
+| `AUTH_TOKEN` | Bearer token for API authentication (optional in dev) |
+| `MCP_ENABLED` | Set to `"true"` to enable MCP toolset (optional) |
+| `QUEUES_ENABLED` | Set to `"true"` to enable Cloudflare Queues (optional) |
+
+### Local Development
 
 ```bash
 npm run dev
 ```
 
-Your application will be available at [http://localhost:5173](http://localhost:5173).
+### Run Tests
 
-## Production
+```bash
+npm test
+```
 
-Build your project for production:
+## Deployment to Cloudflare
 
 ```bash
 npm run build
+npm run deploy
 ```
 
-Preview your build locally:
+Add secrets via Wrangler:
 
 ```bash
-npm run preview
+wrangler secret put GEMINI_API_KEY
+wrangler secret put AUTH_TOKEN
 ```
 
-Deploy your project to Cloudflare Workers:
+## API Endpoints
 
-```bash
-npm run build && npm run deploy
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/a2a` | A2A protocol endpoint (JSON-RPC 2.0) |
+| `GET` | `/agent-card` | Agent card discovery |
+| `GET` | `/api/approvals` | List pending approvals |
+| `POST` | `/api/approvals/:id/approve` | Approve an action |
+| `POST` | `/api/approvals/:id/reject` | Reject an action |
+| `GET` | `/api/costs` | Cost summary |
+| `GET` | `/api/tasks/:id` | Task status |
+
+## Frontend Features
+
+- **Chat interface** with mode selection (research, engineering, task management)
+- **Task board** (kanban-style task tracking)
+- **Knowledge graph visualization**
+- **Cost dashboard** (token usage and cost tracking per session)
+- **Approval workflow** (human-in-the-loop approvals for sensitive actions)
+
+## A2A Protocol
+
+ATLAS uses JSON-RPC 2.0 over HTTP. Send requests to `POST /a2a`.
+
+**Example – sendMessage:**
+
+Request:
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "sendMessage",
+  "params": {
+    "message": "Research the latest advances in quantum computing"
+  }
+}
 ```
 
-Monitor your workers:
-
-```bash
-npx wrangler tail
+Response:
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "id": "task-uuid",
+    "status": "completed",
+    "messages": [
+      { "role": "user", "content": "Research the latest advances in quantum computing", "timestamp": "..." },
+      { "role": "assistant", "content": "Research results for: ...", "timestamp": "..." }
+    ],
+    "artifacts": [{ "id": "...", "type": "text", "content": "...", "mimeType": "text/plain" }]
+  }
+}
 ```
-
-## Additional Resources
-
-- [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers/)
-- [Vite Documentation](https://vitejs.dev/guide/)
-- [React Documentation](https://reactjs.org/)
-- [Hono Documentation](https://hono.dev/)
