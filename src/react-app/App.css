@@ -1,45 +1,190 @@
-#root {
-	max-width: 1280px;
-	margin: 0 auto;
-	padding: 2rem;
-	text-align: center;
+/* ── ATLAS Design Tokens ─────────────────────────────────────────── */
+:root {
+  --atlas-bg: #0f1117;
+  --atlas-surface: #1a1d27;
+  --atlas-card: #232736;
+  --atlas-border: #2e3349;
+  --atlas-accent: #6366f1;
+  --atlas-accent-hover: #4f46e5;
+  --atlas-text: rgba(255, 255, 255, 0.9);
+  --atlas-muted: rgba(255, 255, 255, 0.45);
+  --atlas-success: #10b981;
+  --atlas-danger: #ef4444;
 }
 
-.logo {
-	height: 6em;
-	padding: 1.5em;
-	will-change: filter;
-	transition: filter 300ms;
-}
-.logo:hover {
-	filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-	filter: drop-shadow(0 0 2em #61dafbaa);
-}
-.logo.cloudflare:hover {
-	filter: drop-shadow(0 0 2em #f6821faa);
+/* ── Reset / Base ─────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-@keyframes logo-spin {
-	from {
-		transform: rotate(0deg);
-	}
-	to {
-		transform: rotate(360deg);
-	}
+/* ── App Shell ───────────────────────────────────────────────────── */
+.atlas-app {
+  min-height: 100vh;
+  background: var(--atlas-bg);
+  color: var(--atlas-text);
+  display: flex;
+  flex-direction: column;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	a:nth-of-type(2) .logo {
-		animation: logo-spin infinite 20s linear;
-	}
+/* ── Header ──────────────────────────────────────────────────────── */
+.atlas-header {
+  background: var(--atlas-surface);
+  border-bottom: 1px solid var(--atlas-border);
+  padding: 0.75rem 1.5rem;
 }
 
-.card {
-	padding: 2em;
+.atlas-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-.read-the-docs {
-	color: #888;
+.atlas-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
+
+.atlas-logo {
+  font-size: 1.8rem;
+  color: var(--atlas-accent);
+}
+
+.atlas-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fff;
+  margin: 0;
+  line-height: 1;
+}
+
+.atlas-subtitle {
+  font-size: 0.75rem;
+  color: var(--atlas-muted);
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .atlas-subtitle {
+    display: inline;
+  }
+}
+
+/* ── Navigation ──────────────────────────────────────────────────── */
+.atlas-nav {
+  background: var(--atlas-surface);
+  border-bottom: 1px solid var(--atlas-border);
+  display: flex;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 0 1.5rem;
+}
+
+.atlas-tab {
+  padding: 0.75rem 1.1rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--atlas-muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+  border-radius: 0;
+}
+
+.atlas-tab:hover {
+  color: var(--atlas-text);
+  border-bottom-color: var(--atlas-border);
+}
+
+.atlas-tab--active {
+  color: var(--atlas-accent);
+  border-bottom-color: var(--atlas-accent);
+}
+
+/* ── Main ────────────────────────────────────────────────────────── */
+.atlas-main {
+  flex: 1;
+  padding: 1.5rem;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Card ────────────────────────────────────────────────────────── */
+.atlas-card {
+  background: var(--atlas-card);
+  border: 1px solid var(--atlas-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+/* ── Shared form controls ────────────────────────────────────────── */
+.atlas-input {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: 8px;
+  color: var(--atlas-text);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.atlas-input:focus {
+  border-color: var(--atlas-accent);
+}
+
+.atlas-input::placeholder {
+  color: var(--atlas-muted);
+}
+
+.atlas-btn {
+  background: var(--atlas-accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.atlas-btn:hover:not(:disabled) {
+  background: var(--atlas-accent-hover);
+}
+
+.atlas-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.atlas-btn-ghost {
+  background: transparent;
+  color: var(--atlas-muted);
+  border: 1px solid var(--atlas-border);
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.atlas-btn-ghost:hover {
+  color: var(--atlas-text);
+  border-color: var(--atlas-accent);
+}
+
